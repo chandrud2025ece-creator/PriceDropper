@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PriceDropper Pro - Team NIKA</title>
+    <!-- Import Google Font: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #5e60ce; /* Adjusted to match violet theme */
+            --secondary: #6930c3;
+            --text-dark: #2d3436;
+            --text-light: #636e72;
+            --white: #ffffff;
+            --glass: rgba(255, 255, 255, 0.90);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            
+            /* CHANGED: Light Violet Background */
+            background: linear-gradient(135deg, #E0C3FC 0%, #C2E9FB 100%);
+            /* Or for solid light violet, you could use: background: #e0d4fc; */
+            
+            overflow: hidden;
+        }
+
+        /* Main Container */
+        .app-container {
+            width: 100%;
+            max-width: 380px;
+            perspective: 1000px;
+        }
+
+        /* The Glassmorphism Card */
+        .glass-card {
+            background: var(--glass);
+            padding: 40px 30px;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(105, 48, 195, 0.15); /* Soft violet shadow */
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            position: relative;
+            overflow: hidden;
+            min-height: 430px; /* Slightly taller for team name */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Typography */
+        h1 {
+            margin: 0 0 5px 0;
+            color: var(--text-dark);
+            font-weight: 700;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        /* Input Styling */
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .input-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            display: block;
+            margin-left: 4px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .icon {
+            position: absolute;
+            left: 15px;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.1rem;
+            z-index: 2;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 16px 16px 45px;
+            border: 2px solid #e1e1e1;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 4px 15px rgba(94, 96, 206, 0.1);
+        }
+
+        /* Pro Button */
+        .btn-pro {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-pro:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(94, 96, 206, 0.3);
+        }
+
+        .btn-pro:active {
+            transform: translateY(0);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #e1e1e1;
+            color: var(--text-light);
+            margin-top: 15px;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: transparent;
+            box-shadow: none;
+        }
+
+        /* Error Message */
+        .error-toast {
+            color: #ff4757;
+            font-size: 0.8rem;
+            text-align: center;
+            height: 20px;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        /* Team Name Styling */
+        .team-credit {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--primary);
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        /* View Switching Logic */
+        .view-section {
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            width: 100%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 0 30px;
+            box-sizing: border-box;
+        }
+
+        .view-input { opacity: 1; pointer-events: all; }
+        .view-result { opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(0.8); }
+
+        .app-container.show-result .view-input {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0.8);
+        }
+
+        .app-container.show-result .view-result {
+            opacity: 1;
+            pointer-events: all;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* Result Styling */
+        .result-header { text-align: center; margin-bottom: 20px; }
+        
+        .success-icon {
+            font-size: 3rem;
+            background: #e3f9e5;
+            color: #27ae60;
+            width: 70px;
+            height: 70px;
+            line-height: 70px;
+            border-radius: 50%;
+            margin: 0 auto 15px auto;
+            box-shadow: 0 10px 20px rgba(39, 174, 96, 0.2);
+        }
+
+        .bill-details {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .bill-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        .bill-row.total {
+            border-top: 2px dashed #e1e1e1;
+            margin-top: 15px;
+            padding-top: 15px;
+            color: var(--text-dark);
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin-bottom: 0;
+        }
+
+        .bill-row.saved { color: #e73c7e; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" id="app">
+        <div class="glass-card">
+            
+            <!-- VIEW 1: Input Form -->
+            <div class="view-section view-input">
+                <h1>🛒 PriceDropper</h1>
+                <p class="subtitle">Smart Discount Calculator (₹ INR)</p>
+
+                <div class="input-group">
+                    <label class="input-label">Price Amount</label>
+                    <div class="input-wrapper">
+                        <span class="icon">₹</span>
+                        <input type="number" id="inpPrice" placeholder="0.00" onkeydown="checkEnter(event)">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Discount Percentage</label>
+                    <div class="input-wrapper">
+                        <span class="icon">%</span>
+                        <input type="number" id="inpDiscount" placeholder="0" max="100" onkeydown="checkEnter(event)">
+                    </div>
+                </div>
+
+                <div id="errorMsg" class="error-toast"></div>
+                
+                <button class="btn-pro" onclick="calculate()">Calculate Savings</button>
+                
+                <!-- NEW TEAM NAME ADDED HERE -->
+                <div class="team-credit">Team NIKA</div>
+            </div>
+
+            <!-- VIEW 2: Result Ticket -->
+            <div class="view-section view-result">
+                <div class="result-header">
+                    <div class="success-icon">✓</div>
+                    <h2>Calculation Done!</h2>
+                </div>
+
+                <div class="bill-details">
+                    <div class="bill-row">
+                        <span>Original Price</span>
+                        <span id="outOriginal">₹0</span>
+                    </div>
+                    <div class="bill-row saved">
+                        <span>Discount (<span id="outPercent">0</span>%)</span>
+                        <span id="outSaved">- ₹0</span>
+                    </div>
+                    <div class="bill-row total">
+                        <span>Payable</span>
+                        <span id="outFinal">₹0</span>
+                    </div>
+                </div>
+
+                <button class="btn-pro btn-outline" onclick="reset()">Calculate New</button>
+                
+                <!-- TEAM NAME ALSO IN RESULT VIEW -->
+                <div class="team-credit">Team NIKA</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const inr = new Intl.NumberFormat('en-IN', {
+            style: 'currency',
+            currency: 'INR',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
+        });
+
+        function checkEnter(event) {
+            if (event.key === "Enter") {
+                calculate();
+            }
+        }
+
+        function calculate() {
+            const priceVal = document.getElementById('inpPrice').value;
+            const discVal = document.getElementById('inpDiscount').value;
+            const errorEl = document.getElementById('errorMsg');
+            const app = document.getElementById('app');
+
+            if (!priceVal || !discVal) {
+                errorEl.textContent = "Please enter both values.";
+                shakeCard();
+                return;
+            }
+
+            const price = parseFloat(priceVal);
+            const discount = parseFloat(discVal);
+
+            if (price < 0 || discount < 0) {
+                errorEl.textContent = "Negative numbers not allowed.";
+                shakeCard();
+                return;
+            }
+
+            if (discount > 100) {
+                errorEl.textContent = "Discount cannot exceed 100%.";
+                shakeCard();
+                return;
+            }
+
+            const saved = price * (discount / 100);
+            const final = price - saved;
+
+            document.getElementById('outOriginal').textContent = inr.format(price);
+            document.getElementById('outPercent').textContent = discount;
+            document.getElementById('outSaved').textContent = "- " + inr.format(saved);
+            document.getElementById('outFinal').textContent = inr.format(final);
+
+            errorEl.textContent = "";
+            app.classList.add('show-result');
+        }
+
+        function reset() {
+            document.getElementById('app').classList.remove('show-result');
+            setTimeout(() => {
+                document.getElementById('inpPrice').value = '';
+                document.getElementById('inpDiscount').value = '';
+                document.getElementById('inpPrice').focus();
+            }, 300);
+        }
+
+        function shakeCard() {
+            const card = document.querySelector('.glass-card');
+            card.style.transform = 'translateX(5px)';
+            setTimeout(() => { card.style.transform = 'translateX(-5px)'; }, 100);
+            setTimeout(() => { card.style.transform = 'translateX(5px)'; }, 200);
+            setTimeout(() => { card.style.transform = 'translateX(0)'; }, 300);
+        }
+    </script>
+</body>
+</html>
